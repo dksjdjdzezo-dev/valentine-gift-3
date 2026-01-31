@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ivana — Will you be my Valentine?</title>
+  <style>
+    :root{
+      --bg:#fff0f5;
+      --accent:#ff4d7a;
+      --accent-2:#ff7aa2;
+      --text:#4b2b2b;
+    }
+    html,body{height:100%;margin:0;font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;background:linear-gradient(120deg,#fff0f5,#fff6f0);color:var(--text)}
+    .wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:36px 18px 80px}
+    header{max-width:900px;width:100%;text-align:center;margin-bottom:18px}
+    h1{font-size:2.6rem;margin:8px 0;color:var(--accent)}
+    p.lead{margin:0;color:#6b4350;font-size:1.05rem}
+    .card{background:rgba(255,255,255,0.8);box-shadow:0 6px 30px rgba(80,20,40,0.08);border-radius:18px;padding:18px;max-width:980px;width:100%;margin-top:18px}
+    .gallery{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+    .gallery img{width:220px;height:220px;object-fit:cover;border-radius:12px;border:6px solid rgba(255,255,255,0.6);box-shadow:0 6px 18px rgba(80,20,40,0.06);cursor:pointer;transition:transform .22s}
+    .gallery img:hover{transform:scale(1.02)}
+    .buttons{display:flex;gap:18px;justify-content:center;margin:20px 0}
+    .btn{background:linear-gradient(180deg,var(--accent),var(--accent-2));border:none;color:white;padding:14px 24px;border-radius:999px;font-size:1.05rem;cursor:pointer;box-shadow:0 6px 20px rgba(255,77,122,0.18);transition:transform .14s}
+    .btn:active{transform:translateY(1px)}
+    .btn.no{background:linear-gradient(180deg,#dcd3d9,#bfb3bd);color:#3e2a2f}
+    .messageArea{min-height:160px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:12px}
+    .heartRow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+    .heart{font-size:1.2rem;color:var(--accent);animation:floatUp 4s infinite ease-in-out}
+    @keyframes floatUp{
+      0%{transform:translateY(0);opacity:1}
+      50%{transform:translateY(-12px);opacity:.9}
+      100%{transform:translateY(0);opacity:1}
+    }
+    .hidden{display:none}
+    .fullview{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;padding:18px;z-index:60}
+    .fullview img{max-width:96%;max-height:92%;border-radius:10px;box-shadow:0 12px 50px rgba(0,0,0,0.5)}
+    .closeFull{position:absolute;top:24px;right:24px;background:#fff;border-radius:999px;padding:6px 10px;cursor:pointer}
+    footer{margin-top:18px;color:#8b6a73;font-size:.95rem}
+    .hearts-burst{pointer-events:none;position:fixed;inset:0;z-index:50;overflow:hidden}
+    .burst-heart{position:absolute;font-size:20px;color:var(--accent);animation:rise 2.8s linear forwards;opacity:0.95}
+    @keyframes rise{
+      0%{transform:translateY(20px) scale(.6);opacity:0}
+      30%{opacity:1}
+      100%{transform:translateY(-420px) translateX(var(--x,0)) scale(1.2);opacity:0}
+    }
+    .loveCard{padding:18px;border-radius:12px;background:linear-gradient(180deg,#fff0f5,#fff7f9);box-shadow:0 12px 30px rgba(255,77,122,0.06);text-align:center}
+    .loveCard h2{color:var(--accent);margin:8px 0}
+    .loveCard p{color:#5b3a40;margin:8px 0;font-size:1.1rem}
+    .tryAgain{font-size:1.15rem;color:#6a4a52}
+    .note{font-size:.9rem;color:#7a5961;margin-top:8px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Ivana — will you be my Valentine?</h1>
+      <p class="lead">I made this just for you — a little card full of hearts and our memories. Click the photos to zoom. If you say "Yes", a special message and music will play. ♡</p>
+    </header>
+
+    <div class="card">
+      <div class="gallery" id="gallery">
+        <!-- REPLACE THE DATA URLS BELOW:
+             For each data URL below, replace DATA_URL_IMAGE_1 (and 2/3) with a full
+             data:image/jpeg;base64,... string for that image.
+             See replacement instructions below the file block. -->
+        <img id="img1" src="DATA_URL_IMAGE_1" alt="photo 1" />
+        <img id="img2" src="DATA_URL_IMAGE_2" alt="photo 2" />
+        <img id="img3" src="DATA_URL_IMAGE_3" alt="photo 3" />
+      </div>
+
+      <div class="buttons">
+        <button class="btn yes" id="yesBtn" aria-label="Yes — be my valentine">Yes — I love you ♡</button>
+        <button class="btn no" id="noBtn" aria-label="No — try again">No — Try again</button>
+      </div>
+
+      <div class="messageArea" id="messageArea">
+        <div class="note">Choose "Yes" or "No". If you choose "Yes", the music from the video will play as background (you provided a YouTube link).</div>
+      </div>
+    </div>
+
+    <footer>Sent with lots of love. ♥</footer>
+  </div>
+
+  <div id="fullview" class="fullview hidden" role="dialog" aria-hidden="true">
+    <button id="closeFull" class="closeFull">✕</button>
+    <img id="fullImg" src="" alt="full view" />
+  </div>
+
+  <!-- Hidden YouTube player that will play audio when user clicks Yes.
+       Video id comes from the URL you provided: XRZRYBYgm9A -->
+  <div id="player" style="width:0;height:0;overflow:hidden;position:absolute;left:-9999px;"></div>
+
+  <div id="heartsBurst" class="hearts-burst" aria-hidden="true"></div>
+
+  <script>
+    // ---------- CONFIG ----------
+    const imageIds = ['img1','img2','img3'];
+    const YOU_TUBE_ID = 'XRZRYBYgm9A';
+
+    // ---------- INTERACTION ----------
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const messageArea = document.getElementById('messageArea');
+    const heartsBurst = document.getElementById('heartsBurst');
+
+    const fullview = document.getElementById('fullview');
+    const fullImg = document.getElementById('fullImg');
+    const closeFull = document.getElementById('closeFull');
+
+    imageIds.forEach(id=>{
+      const el = document.getElementById(id);
+      if(!el) return;
+      el.addEventListener('click', ()=> {
+        fullImg.src = el.src;
+        fullview.classList.remove('hidden');
+        fullview.setAttribute('aria-hidden','false');
+      });
+    });
+    closeFull.addEventListener('click', ()=> {
+      fullview.classList.add('hidden');
+      fullview.setAttribute('aria-hidden','true');
+      fullImg.src = '';
+    });
+
+    function resetCard(){
+      messageArea.innerHTML = '<div class="note">Choose "Yes" or "No". If you choose "Yes", the music from the video will play as background (you provided a YouTube link).</div>';
+      if (window.player && window.player.pauseVideo) {
+        try{ window.player.pauseVideo(); } catch(e){}
+      }
+    }
+
+    function showLoveMessages(){
+      messageArea.innerHTML = `
+        <div class="loveCard">
+          <h2>Ivana, my heart is yours ♡</h2>
+          <p>Every day with you feels like a little miracle. Your smile lights up my life, and your laugh is my favorite song.</p>
+          <p>I love you more than words can hold — will you be my Valentine today and always?</p>
+          <div class="heartRow">
+            <span class="heart">❤</span><span class="heart">❣</span><span class="heart">💘</span><span class="heart">💗</span><span class="heart">💖</span>
+          </div>
+        </div>
+      `;
+      burstHearts(28);
+      startYouTubeAudio();
+    }
+
+    function showTryAgain(){
+      messageArea.innerHTML = `
+        <div class="tryAgain">
+          Oh no — not yet! Please try again. <br/>
+          <button class="btn" id="tryBtn">Try again ♡</button>
+        </div>
+      `;
+      const tryBtn = document.getElementById('tryBtn');
+      tryBtn.addEventListener('click', ()=> {
+        resetCard();
+      });
+      if (window.player && window.player.pauseVideo) {
+        try{ window.player.pauseVideo(); } catch(e){}
+      }
+    }
+
+    yesBtn.addEventListener('click', ()=>{ showLoveMessages(); });
+    noBtn.addEventListener('click', ()=>{ showTryAgain(); });
+
+    function burstHearts(count){
+      heartsBurst.innerHTML = '';
+      const w = window.innerWidth, h = window.innerHeight;
+      for(let i=0;i<count;i++){
+        const span = document.createElement('div');
+        span.className = 'burst-heart';
+        span.textContent = ['❤','💘','💖','❣','💗'][i%5];
+        const left = Math.random()*w;
+        span.style.left = (left|0) + 'px';
+        span.style.bottom = Math.random()*40 + 'px';
+        span.style.setProperty('--x', Math.random()*200 - 100 + 'px');
+        span.style.fontSize = (12 + Math.random()*36) + 'px';
+        heartsBurst.appendChild(span);
+        (function(s){ setTimeout(()=> s.remove(), 3200); })(span);
+      }
+    }
+
+    // YouTube API integration
+    var tag = document.createElement('script');
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.body.appendChild(tag);
+
+    window.player = null;
+    function onYouTubeIframeAPIReady() {
+      window.player = new YT.Player('player', {
+        height: '0',
+        width: '0',
+        videoId: YOU_TUBE_ID,
+        playerVars: {
+          autoplay: 0,
+          controls: 0,
+          rel: 0,
+          modestbranding: 1,
+          showinfo: 0,
+          loop: 0,
+          fs: 0
+        },
+        events: { 'onReady': onPlayerReady, 'onError': function(e){ } }
+      });
+    }
+    function onPlayerReady(event){}
+    function startYouTubeAudio(){
+      if(window.player && window.player.playVideo){
+        try{ window.player.setVolume(80); window.player.playVideo(); } catch(e){ showAudioFallback(); }
+      } else { setTimeout(startYouTubeAudio, 500); }
+    }
+    function showAudioFallback(){
+      const note = document.createElement('div');
+      note.className = 'note';
+      note.textContent = 'If you do not hear music, please press the small play button that appears (or allow sound in your browser).';
+      messageArea.appendChild(note);
+    }
+
+    document.addEventListener('keydown', function(ev){
+      if(ev.key === 'Escape' && !fullview.classList.contains('hidden')){
+        closeFull.click();
+      }
+    });
+  </script>
+</body>
+</html>
